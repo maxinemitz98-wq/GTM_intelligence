@@ -22,10 +22,15 @@ router.post("/brief", async (req, res) => {
     res.json(brief);
   } catch (err) {
     console.error("Brief generation error:", err);
-    const message =
-      err.status === 401
-        ? "Invalid API key. Please check your ANTHROPIC_API_KEY."
-        : err.message || "Failed to generate brief. Please try again.";
+    let message;
+    if (err.status === 401) {
+      message = "Invalid API key. Please check your ANTHROPIC_API_KEY.";
+    } else if (err.status === 429) {
+      message =
+        "Rate limit exceeded. Your API plan's token limit has been reached. Please wait a minute and try again, or upgrade your plan at console.anthropic.com.";
+    } else {
+      message = err.message || "Failed to generate brief. Please try again.";
+    }
     res.status(err.status || 500).json({ error: message });
   }
 });
